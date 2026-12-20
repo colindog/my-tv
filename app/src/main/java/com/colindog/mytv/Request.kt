@@ -493,13 +493,13 @@ object Request {
             return
         }
 
-        // 其余频道：直接使用内置公开源（央视频接口已失效，不再请求）
-        if (playFallback(tvModel)) {
-            return
+        // 公开源是纯内存操作且要更新 LiveData，必须切回主线程：
+        // fetchData 可能被 Dispatchers.IO 调用，直接执行会抛 setValue on a background thread
+        handler.post {
+            if (!playFallback(tvModel)) {
+                tvModel.setErrInfo("暂无可用播放源")
+            }
         }
-        tvModel.setErrInfo("暂无可用播放源")
-        return
-
     }
 
     private fun fetchInfoV2() {
