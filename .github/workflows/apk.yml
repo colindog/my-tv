@@ -33,9 +33,25 @@ jobs:
 
       # IS_SO_BUILD=false 表示直接打包预编译的 libnative.so，不需要从源码编译 native
       - name: Build debug APK
-        run: ./gradlew assembleDebug -PIS_SO_BUILD=false --no-daemon --stacktrace
+        id: build
+        continue-on-error: true
+        run: ./gradlew assembleDebug -PIS_SO_BUILD=false --no-daemon --stacktrace > build.log 2>&1
+
+      # 构建失败时把日志推到 ci-log 分支，方便直接查看编译错误
+      - name: Push build log on failure
+        if: steps.build.outcome == 'failure'
+        run: |
+          mkdir -p ci-log
+          tail -n 500 build.log > ci-log/build.log
+          git config --global user.name "ci-bot"
+          git config --global user.email "ci@local"
+          git checkout -B ci-log
+          git add -f ci-log/build.log
+          git commit -m "ci: build failure log"
+          git push -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${GITHUB_REPOSITORY}.git" ci-log
 
       - name: Upload APK
+        if: steps.build.outcome == 'success'
         uses: actions/upload-artifact@v4
         with:
           name: datou-tv-debug-apk
@@ -44,6 +60,7 @@ jobs:
 
       # 同时发布到 Release，release asset 可免登录直接下载
       - name: Publish to Release
+        if: steps.build.outcome == 'success'
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
@@ -54,3 +71,7 @@ jobs:
             --notes "GitHub Actions 自动构建的 debug APK（可直接安装测试）" \
             --latest
           echo "RELEASE_TAG=$TAG" >> "$GITHUB_ENV"
+
+      - name: Mark build as failed
+        if: steps.build.outcome == 'failure'
+        run: exit 1
