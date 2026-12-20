@@ -477,7 +477,6 @@ object Request {
             if (url.isNotBlank()) {
                 Log.i(TAG, "fallback ${tvModel.getTV().title} -> ${url.take(64)}")
                 tvModel.addVideoUrl(url)
-                tvModel.retryTimes = 0
                 tvModel.allReady()
                 return true
             }
@@ -486,39 +485,21 @@ object Request {
     }
 
     fun fetchData(tvModel: TVViewModel) {
+        // 每次取流都从第一个源开始：TVViewModel 按频道长期缓存，不重置会导致换台后无源
+        tvModel.fallbackCursor = 0
+
         if (tvModel.getTV().channel == "港澳台") {
             fetchFAuth(tvModel)
             return
         }
 
-        // 地方卫视：先用内置公开源，取流失败后再回退央视频官方接口
-        if (tvModel.getTV().channel == "地方" && playFallback(tvModel)) {
+        // 其余频道：直接使用内置公开源（央视频接口已失效，不再请求）
+        if (playFallback(tvModel)) {
             return
         }
+        tvModel.setErrInfo("暂无可用播放源")
+        return
 
-        // mustToken 频道官方不提供信号（如 CCTV3/6/8），直接使用内置公开源
-        if (tvModel.getTV().mustToken && playFallback(tvModel)) {
-            return
-        }
-
-        if (needToken && tvModel.getTV().needToken) {
-            if (token == "") {
-                tvModel.needGetToken = true
-            }
-            if (needAuth) {
-                fetchAuth(tvModel)
-            } else {
-                fetchVideo(tvModel)
-            }
-        } else {
-            val cookie =
-                "versionName=99.99.99; versionCode=999999; vplatform=109; platformVersion=Chrome; updateProtocol=1; deviceModel=120"
-            if (needAuth) {
-                fetchAuth(tvModel, cookie)
-            } else {
-                fetchVideo(tvModel, cookie)
-            }
-        }
     }
 
     private fun fetchInfoV2() {

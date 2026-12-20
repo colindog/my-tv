@@ -900,8 +900,8 @@ object TVList {
             v.forEach { v1 ->
                 // 注入内置公开源，用于官方取流失败时兜底
                 v1.fallbackUrls = ChannelSources.of(v1.title)
-                // 原本被 mustToken 屏蔽的频道，只要配置了可用兜底源也一并展示
-                if (!v1.mustToken || v1.fallbackUrls.isNotEmpty()) {
+                // 港澳台走凤凰官方接口，保留；其余频道只有配置了源才显示，避免出现打不开的黑屏频道
+                if (v1.channel == "港澳台" || v1.fallbackUrls.isNotEmpty()) {
                     v1.id = id
                     id++
                     group.add(v1)

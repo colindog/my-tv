@@ -15,7 +15,9 @@ import androidx.media3.common.PlaybackException
 import androidx.media3.common.Player
 import androidx.media3.common.VideoSize
 import androidx.media3.common.util.UnstableApi
+import androidx.media3.datasource.DefaultHttpDataSource
 import androidx.media3.exoplayer.ExoPlayer
+import androidx.media3.exoplayer.source.DefaultMediaSourceFactory
 import androidx.media3.ui.PlayerView
 import com.google.android.exoplayer2.SimpleExoPlayer
 import com.colindog.mytv.databinding.PlayerBinding
@@ -34,6 +36,7 @@ class PlayerFragment : Fragment(), SurfaceHolder.Callback {
     private lateinit var surfaceHolder: SurfaceHolder
     private var exoPlayer: SimpleExoPlayer? = null
 
+    @OptIn(UnstableApi::class)
     override fun onCreateView(
         inflater: LayoutInflater, container: ViewGroup?,
         savedInstanceState: Bundle?
@@ -56,6 +59,15 @@ class PlayerFragment : Fragment(), SurfaceHolder.Callback {
                 playerView!!.viewTreeObserver.removeOnGlobalLayoutListener(this)
                 playerView!!.player = activity?.let {
                     ExoPlayer.Builder(it)
+                        .setMediaSourceFactory(
+                            DefaultMediaSourceFactory(
+                                DefaultHttpDataSource.Factory()
+                                    .setUserAgent(USER_AGENT)
+                                    .setAllowCrossProtocolRedirects(true)
+                                    .setConnectTimeoutMs(8000)
+                                    .setReadTimeoutMs(8000)
+                            )
+                        )
                         .build()
                 }
                 playerView!!.player?.playWhenReady = true
@@ -80,13 +92,13 @@ class PlayerFragment : Fragment(), SurfaceHolder.Callback {
                         super.onPlayerError(error)
 
                         Log.e(TAG, "PlaybackException $error")
-                        val vm = tvViewModel
-                        // 官方取流失败时，先用内置公开源兜底，源用尽再重新取流
-                        if (vm != null && Request.playFallback(vm)) {
+                        val vm = tvViewModel ?: return
+                        // 当前源失败时自动切本频道的下一个源；全部失败则提示，不反复重新取流
+                        if (Request.playFallback(vm)) {
                             play(vm)
                             return
                         }
-                        vm?.changed()
+                        vm.setErrInfo("该频道暂无可用源，请换台")
                     }
 
                     override fun onIsPlayingChanged(isPlaying: Boolean) {
@@ -160,10 +172,23 @@ class PlayerFragment : Fragment(), SurfaceHolder.Callback {
 
     companion object {
         private const val TAG = "PlaybackVideoFragment"
+
+        // 公开源大多只校验 UA，模拟浏览器可提高取流成功率
+        private const val USER_AGENT =
+            "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36"
     }
 
+    @OptIn(UnstableApi::class)
     override fun surfaceCreated(holder: SurfaceHolder) {
-        exoPlayer = SimpleExoPlayer.Builder(requireContext()).build()
+        exoPlayer = SimpleExoPlayer.Builder(requireContext())
+            .setMediaSourceFactory(
+                com.google.android.exoplayer2.source.DefaultMediaSourceFactory(
+                    com.google.android.exoplayer2.upstream.DefaultHttpDataSource.Factory()
+                        .setUserAgent(USER_AGENT)
+                        .setAllowCrossProtocolRedirects(true)
+                )
+            )
+            .build()
         exoPlayer?.setVideoSurfaceHolder(surfaceHolder)
         exoPlayer?.playWhenReady = true
     }
