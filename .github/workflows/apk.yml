@@ -7,7 +7,7 @@ on:
       - main
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   apk:
@@ -41,3 +41,16 @@ jobs:
           name: datou-tv-debug-apk
           path: app/build/outputs/apk/debug/*.apk
           retention-days: 30
+
+      # 同时发布到 Release，release asset 可免登录直接下载
+      - name: Publish to Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          TAG="apk-$(date +%Y%m%d-%H%M%S)"
+          gh release create "$TAG" \
+            app/build/outputs/apk/debug/*.apk \
+            --title "大头电视 $TAG" \
+            --notes "GitHub Actions 自动构建的 debug APK（可直接安装测试）" \
+            --latest
+          echo "RELEASE_TAG=$TAG" >> "$GITHUB_ENV"
