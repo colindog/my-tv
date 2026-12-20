@@ -28,6 +28,9 @@ object Request {
 
     private var listener: RequestListener? = null
 
+    // 地址就绪回调：用于直播断流后自动续播
+    var onUrlReady: ((TVViewModel) -> Unit)? = null
+
     fun onDestroy() {
         cancelCall()
     }
@@ -58,6 +61,7 @@ object Request {
                     tvModel.addVideoUrl(url)
                     tvModel.allReady()
                     tvModel.tokenFHRetryTimes = 0
+                    onUrlReady?.invoke(tvModel)
                 } else {
                     Log.e(TAG, "$title auth status error ${response.code()}")
                     if (tvModel.tokenFHRetryTimes < tvModel.tokenFHRetryMaxTimes) {
