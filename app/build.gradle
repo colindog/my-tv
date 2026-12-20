@@ -33,6 +33,12 @@ android {
     }
 
     buildTypes {
+        debug {
+            // 开启 R8 代码压缩与资源裁剪，减小安装包体积
+            minifyEnabled true
+            shrinkResources true
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
+        }
         release {
             minifyEnabled false
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
