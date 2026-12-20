@@ -6,8 +6,6 @@ import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
 import com.colindog.mytv.TV
 import com.colindog.mytv.api.FEPG
-import com.colindog.mytv.proto.Ysp.cn.yangshipin.omstv.common.proto.programModel.Program
-import com.tencent.videolite.android.datamodel.cctvjce.TVProgram
 import java.text.SimpleDateFormat
 import java.util.TimeZone
 
@@ -119,14 +117,6 @@ class TVViewModel(private var tv: TV) : ViewModel() {
 
     fun getTV(): TV {
         return tv
-    }
-
-    fun addYJceEPG(p: MutableList<TVProgram>) {
-        _epg.value = p.map { EPG(it.name, it.start_time_stamp.toInt()) }.toMutableList()
-    }
-
-    fun addYEPG(p: MutableList<Program>) {
-        _epg.value = p.map { EPG(it.name, it.st.toInt()) }.toMutableList()
     }
 
     private fun formatFTime(s: String): Int {

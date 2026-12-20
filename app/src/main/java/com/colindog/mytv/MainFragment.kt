@@ -18,7 +18,6 @@ import androidx.leanback.widget.Presenter
 import androidx.leanback.widget.Row
 import androidx.leanback.widget.RowPresenter
 import androidx.lifecycle.lifecycleScope
-import com.colindog.mytv.api.YSP
 import com.colindog.mytv.models.ProgramType
 import com.colindog.mytv.models.TVListViewModel
 import com.colindog.mytv.models.TVViewModel
@@ -71,8 +70,6 @@ class MainFragment : BrowseSupportFragment() {
 
     override fun onActivityCreated(savedInstanceState: Bundle?) {
         super.onActivityCreated(savedInstanceState)
-
-        activity?.let { YSP.init(it) }
 
         loadRows()
 
@@ -307,19 +304,7 @@ class MainFragment : BrowseSupportFragment() {
     }
 
     private fun updateEPG(tvViewModel: TVViewModel) {
-        when (tvViewModel.getTV().programType) {
-            ProgramType.Y_PROTO -> {
-                Request.fetchYProtoEPG(tvViewModel)
-            }
-
-            ProgramType.Y_JCE -> {
-                Request.fetchYJceEPG(tvViewModel)
-            }
-
-            ProgramType.F -> {
-                Request.fetchFEPG(tvViewModel)
-            }
-        }
+        Request.fetchFEPG(tvViewModel)
     }
 
     override fun onResume() {
