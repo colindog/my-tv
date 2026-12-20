@@ -15,6 +15,7 @@ import androidx.media3.common.PlaybackException
 import androidx.media3.common.Player
 import androidx.media3.common.VideoSize
 import androidx.media3.common.util.UnstableApi
+import androidx.media3.datasource.DefaultDataSource
 import androidx.media3.datasource.DefaultHttpDataSource
 import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.exoplayer.source.DefaultMediaSourceFactory
@@ -61,11 +62,14 @@ class PlayerFragment : Fragment(), SurfaceHolder.Callback {
                     ExoPlayer.Builder(it)
                         .setMediaSourceFactory(
                             DefaultMediaSourceFactory(
-                                DefaultHttpDataSource.Factory()
-                                    .setUserAgent(USER_AGENT)
-                                    .setAllowCrossProtocolRedirects(true)
-                                    .setConnectTimeoutMs(8000)
-                                    .setReadTimeoutMs(8000)
+                                DefaultDataSource.Factory(
+                                    it,
+                                    DefaultHttpDataSource.Factory()
+                                        .setUserAgent(USER_AGENT)
+                                        .setAllowCrossProtocolRedirects(true)
+                                        .setConnectTimeoutMs(8000)
+                                        .setReadTimeoutMs(8000)
+                                )
                             )
                         )
                         .build()
@@ -183,9 +187,12 @@ class PlayerFragment : Fragment(), SurfaceHolder.Callback {
         exoPlayer = SimpleExoPlayer.Builder(requireContext())
             .setMediaSourceFactory(
                 com.google.android.exoplayer2.source.DefaultMediaSourceFactory(
-                    com.google.android.exoplayer2.upstream.DefaultHttpDataSource.Factory()
-                        .setUserAgent(USER_AGENT)
-                        .setAllowCrossProtocolRedirects(true)
+                    com.google.android.exoplayer2.upstream.DefaultDataSource.Factory(
+                        requireContext(),
+                        com.google.android.exoplayer2.upstream.DefaultHttpDataSource.Factory()
+                            .setUserAgent(USER_AGENT)
+                            .setAllowCrossProtocolRedirects(true)
+                    )
                 )
             )
             .build()

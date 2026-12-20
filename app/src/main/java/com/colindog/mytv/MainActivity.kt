@@ -57,6 +57,17 @@ class MainActivity : FragmentActivity(), Request.RequestListener {
         Log.i(TAG, "onCreate")
         super.onCreate(savedInstanceState)
 
+        // 上次启动崩溃时，把堆栈直接显示在屏幕上，便于截图排查
+        CrashStore.take(this)?.let { crash ->
+            val textView = android.widget.TextView(this)
+            textView.text = crash
+            textView.textSize = 11f
+            textView.setTextIsSelectable(true)
+            textView.setPadding(32, 32, 32, 32)
+            setContentView(textView)
+            return
+        }
+
         setContentView(R.layout.activity_main)
 
         Request.setRequestListener(this)

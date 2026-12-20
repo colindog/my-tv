@@ -898,8 +898,12 @@ object TVList {
         list.forEach { (k, v) ->
             val group = mutableListOf<TV>()
             v.forEach { v1 ->
-                // 注入内置公开源，用于官方取流失败时兜底
-                v1.fallbackUrls = ChannelSources.of(v1.title)
+                // 注入内置公开源；即使源表异常也不能影响启动
+                v1.fallbackUrls = try {
+                    ChannelSources.of(v1.title)
+                } catch (e: Throwable) {
+                    emptyList()
+                }
                 // 港澳台走凤凰官方接口，保留；其余频道只有配置了源才显示，避免出现打不开的黑屏频道
                 if (v1.channel == "港澳台" || v1.fallbackUrls.isNotEmpty()) {
                     v1.id = id
