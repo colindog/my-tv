@@ -22,9 +22,11 @@ jobs:
           java-version: '17'
           distribution: 'temurin'
 
-      # 安装 Android SDK 命令行工具并接受 license，platform/build-tools/NDK/CMake 由 Gradle 按需下载
-      - name: Setup Android SDK
-        uses: android-actions/setup-android@v3
+      # ubuntu-latest runner 已预装 Android SDK（ANDROID_HOME 已设置），无需额外安装
+      - name: Show Android SDK
+        run: |
+          echo "ANDROID_HOME=$ANDROID_HOME"
+          ls "$ANDROID_HOME/platforms" || true
 
       - name: Grant execute permission for gradlew
         run: chmod +x ./gradlew
