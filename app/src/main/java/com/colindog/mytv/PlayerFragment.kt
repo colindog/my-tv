@@ -184,15 +184,13 @@ class PlayerFragment : Fragment(), SurfaceHolder.Callback {
 
     @OptIn(UnstableApi::class)
     override fun surfaceCreated(holder: SurfaceHolder) {
+        // 天猫老设备走 exoplayer 2.13.3，该版本没有 DefaultDataSource.Factory，直接传 HTTP 工厂
         exoPlayer = SimpleExoPlayer.Builder(requireContext())
             .setMediaSourceFactory(
                 com.google.android.exoplayer2.source.DefaultMediaSourceFactory(
-                    com.google.android.exoplayer2.upstream.DefaultDataSource.Factory(
-                        requireContext(),
-                        com.google.android.exoplayer2.upstream.DefaultHttpDataSource.Factory()
-                            .setUserAgent(USER_AGENT)
-                            .setAllowCrossProtocolRedirects(true)
-                    )
+                    com.google.android.exoplayer2.upstream.DefaultHttpDataSource.Factory()
+                        .setUserAgent(USER_AGENT)
+                        .setAllowCrossProtocolRedirects(true)
                 )
             )
             .build()
